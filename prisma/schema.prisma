@@ -1,0 +1,46 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Family {
+  id    String @id @default(uuid())
+  name  String
+  users User[]
+}
+
+model User {
+  id         String    @id @default(uuid())
+  name       String
+  email      String    @unique
+  role       String    // "STUDENT" or "PARENT"
+  dailyLimit Float?
+  familyId   String?
+  family     Family?   @relation(fields: [familyId], references: [id])
+  expenses   Expense[]
+  budgets    Budget[]
+}
+
+model Expense {
+  id          String   @id @default(uuid())
+  amount      Float
+  category    String
+  description String
+  date        DateTime @default(now())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+}
+
+model Budget {
+  id          String @id @default(uuid())
+  category    String // e.g., "Food", "Transport", "Entertainment"
+  limitAmount Float
+  userId      String
+  user        User   @relation(fields: [userId], references: [id])
+
+  @@unique([userId, category])
+}
